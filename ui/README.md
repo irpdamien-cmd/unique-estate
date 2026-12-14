@@ -7,6 +7,7 @@
 * Website header and footer: the flat house mark (gold roof, navy "U" holding three green towers, gold swoosh) with the wordmark "UNIQUE" in navy and "ESTATE" in gold, and "BUY · RENT · INVEST · GLOBALLY" beneath. It is drawn in code (SVG) in `frontend/index.html`.
 * Website footer: the same flat logo, with the navy parts in white on the dark background.
 * `logo-full.png` and `logo-icon.png`: the 3D logo at full size, for print, documents and social profiles.
+* `logo-from-slides.png` and `logo-from-slides-white.png`: the 3D logo as used in the Website Concept slides (transparent and on white).
 * Do not stretch, recolour or redraw the logo.
 
 ## Colours
