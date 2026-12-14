@@ -1,0 +1,39 @@
+name: Refresh GeoWeb orthophoto
+
+# Rebuilds the Kigali satellite orthophoto tiles from Copernicus Sentinel-2
+# every three months (1 January, April, July and October), and on demand
+# from the Actions tab ("Run workflow").
+on:
+  schedule:
+    - cron: "17 3 1 1,4,7,10 *"
+  workflow_dispatch:
+    inputs:
+      days:
+        description: "Look back this many days for clear images"
+        default: "90"
+
+permissions:
+  contents: write
+
+jobs:
+  tiles:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r scripts/requirements.txt
+      - name: Build tiles
+        run: |
+          rm -rf frontend/tiles
+          python scripts/fetch_orthophoto.py --out frontend/tiles --days "${{ github.event.inputs.days || '90' }}"
+      - name: Commit new tiles
+        run: |
+          git config user.name "unique-estate-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add frontend/tiles
+          if git diff --cached --quiet; then echo "No change"; exit 0; fi
+          git commit -m "GeoWeb orthophoto: $(jq -r .date frontend/tiles/manifest.json)"
+          git push

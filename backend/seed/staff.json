@@ -1,0 +1,62 @@
+[
+ {
+  "id": "head",
+  "title": "Head of Unique Estate",
+  "role": "manager",
+  "takesRequests": false,
+  "name": "",
+  "email": "",
+  "uid": "",
+  "active": true,
+  "open": 0,
+  "lastAssigned": 0
+ },
+ {
+  "id": "sales",
+  "title": "Sales and Developer Relations Officer",
+  "role": "agent",
+  "takesRequests": true,
+  "name": "",
+  "email": "",
+  "uid": "",
+  "active": true,
+  "open": 0,
+  "lastAssigned": 0
+ },
+ {
+  "id": "care",
+  "title": "Customer Care and Booking Agent",
+  "role": "agent",
+  "takesRequests": true,
+  "name": "",
+  "email": "",
+  "uid": "",
+  "active": true,
+  "open": 0,
+  "lastAssigned": 0
+ },
+ {
+  "id": "verify",
+  "title": "Listing and Verification Officer",
+  "role": "agent",
+  "takesRequests": true,
+  "name": "",
+  "email": "",
+  "uid": "",
+  "active": true,
+  "open": 0,
+  "lastAssigned": 0
+ },
+ {
+  "id": "marketing",
+  "title": "Marketing and Content Officer",
+  "role": "agent",
+  "takesRequests": true,
+  "name": "",
+  "email": "",
+  "uid": "",
+  "active": true,
+  "open": 0,
+  "lastAssigned": 0
+ }
+]

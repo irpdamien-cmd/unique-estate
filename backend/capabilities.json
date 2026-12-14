@@ -1,0 +1,60 @@
+{
+ "capabilities": {
+  "db": {
+   "rules": [
+    {
+     "path": "listings",
+     "read": "view",
+     "write": "admin"
+    },
+    {
+     "path": "settings",
+     "read": "view",
+     "write": "admin"
+    },
+    {
+     "path": "staff",
+     "read": "view",
+     "write": "interact"
+    },
+    {
+     "path": "requests",
+     "read": "interact",
+     "write": "interact"
+    },
+    {
+     "path": "clients",
+     "read": "admin",
+     "write": "admin"
+    },
+    {
+     "path": "clients/{self}",
+     "read": "interact",
+     "write": "interact"
+    },
+    {
+     "path": "visits",
+     "read": "admin",
+     "write": "admin"
+    },
+    {
+     "path": "visits/{self}",
+     "read": "interact",
+     "write": "interact"
+    },
+    {
+     "path": "locks",
+     "read": "interact",
+     "write": "interact"
+    }
+   ]
+  },
+  "user": {
+   "scopes": [
+    "profile"
+   ]
+  },
+  "assets": {},
+  "sample": {}
+ }
+}

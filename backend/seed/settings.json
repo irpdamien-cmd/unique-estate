@@ -1,0 +1,11 @@
+{
+ "rates": {
+  "USD": 1475,
+  "EUR": 1700,
+  "GBP": 1980,
+  "CAD": 1060
+ },
+ "ratesDate": "2026-12-14",
+ "notifyEmail": "ecogeniusconsultants@gmail.com",
+ "maxOpen": 5
+}
