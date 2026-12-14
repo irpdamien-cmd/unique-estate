@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Unique Estate</title>
-<link rel="icon" href="img/icon.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cpath%20d%3D%22M8%2040a26%2026%200%200%200%2050-6%22%20fill%3D%22none%22%20stroke%3D%22%23C9A227%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M14%2024%2032%2010l18%2014%22%20fill%3D%22none%22%20stroke%3D%22%23C9A227%22%20stroke-width%3D%225%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M18%2024v16a14%2014%200%200%200%2028%200V24%22%20fill%3D%22none%22%20stroke%3D%22%230F2C4C%22%20stroke-width%3D%225%22/%3E%3Crect%20x%3D%2225%22%20y%3D%2228%22%20width%3D%224%22%20height%3D%2216%22%20fill%3D%22%232E7D5B%22/%3E%3Crect%20x%3D%2230%22%20y%3D%2223%22%20width%3D%224%22%20height%3D%2221%22%20fill%3D%22%232E7D5B%22/%3E%3Crect%20x%3D%2235%22%20y%3D%2230%22%20width%3D%224%22%20height%3D%2214%22%20fill%3D%22%232E7D5B%22/%3E%3C/svg%3E">
 <meta name="claude:search" content="Unique Estate is a verified apartment marketplace website for Rwanda, with a home page drone video, listings for sale and for rent, a GeoWeb map, meeting booking, orders, live chat with agents and an AI property assistant. Staff sign in to a portal where requests are shared out automatically, new apartments are posted with photos, and managers see analytics. It resembles a property portal such as Rightmove or Bayut.">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 <style>
@@ -38,9 +38,7 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:8px;bord
 .top a{text-decoration:none}.top select{width:auto;min-height:30px;padding:2px 6px;background:#fff;color:#222;border:0}
 header.nav{position:sticky;top:0;z-index:50;background:var(--bg);border-bottom:1px solid var(--line)}
 header.nav .wrap{display:flex;align-items:center;gap:14px;min-height:72px;max-width:1440px}
-.logo{display:flex;align-items:center;text-decoration:none;flex:none;background:#fff;border-radius:6px;padding:2px 6px}.logo img{height:62px;width:auto;display:block}
-.powered{white-space:nowrap;font-size:12px;line-height:1.25;color:var(--mute);border-left:1px solid var(--line);padding-left:10px;font-style:italic}.powered a{color:var(--head);font-style:normal;font-weight:700;text-decoration:none}
-@media(max-width:520px){.powered{display:none}}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none}.logo svg{width:48px;height:48px;flex:none}
 .word{line-height:1;border-left:2px solid var(--head);padding-left:10px}.word b{display:block;font-size:22px;letter-spacing:.06em;color:var(--head)}.word b span{color:var(--gold)}.word small{font-size:10px;letter-spacing:.12em;color:var(--mute)}
 nav.links{display:flex;gap:2px;margin-left:auto;flex-wrap:wrap}nav.links a{white-space:nowrap;padding:9px 8px;font-size:16.5px;text-decoration:none;border-radius:6px;font-weight:700;color:var(--head)}nav.links a.on{background:var(--alt);color:var(--terra)}
 #menu{display:none;margin-left:auto;background:none;border:1px solid var(--line);color:var(--head);min-height:44px;min-width:44px;border-radius:6px}
@@ -51,8 +49,10 @@ nav.links{display:flex;gap:2px;margin-left:auto;flex-wrap:wrap}nav.links a{white
  <span>Show prices in <select id="cur" aria-label="Currency"><option>RWF</option><option>USD</option><option>EUR</option><option>GBP</option><option>CAD</option></select> &nbsp; <a href="#portal"><i class="fa-solid fa-user-lock"></i> Staff portal</a></span>
 </div></div>
 <header class="nav"><div class="wrap">
- <a class="logo" href="#home" aria-label="Unique Estate home"><img src="img/logo.png" alt="Unique Estate · Buy · Rent · Invest · Globally" width="150" height="72"></a>
- <span class="powered">powered by<br><a href="https://ecogenius.rw">Ecogenius Consultants Ltd</a></span>
+ <a class="logo" href="#home" aria-label="Unique Estate home">
+  <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 40a26 26 0 0 0 50-6" fill="none" stroke="#C9A227" stroke-width="3" stroke-linecap="round"/><path d="M14 24 32 10l18 14" fill="none" stroke="#C9A227" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M18 24v16a14 14 0 0 0 28 0V24" fill="none" stroke="#0F2C4C" stroke-width="5"/><rect x="25" y="28" width="4" height="16" fill="#2E7D5B"/><rect x="30" y="23" width="4" height="21" fill="#2E7D5B"/><rect x="35" y="30" width="4" height="14" fill="#2E7D5B"/></svg>
+  <span class="word"><b>UNIQUE <span>ESTATE</span></b><small>BUY · RENT · INVEST · GLOBALLY</small></span>
+ </a>
  <button id="menu" aria-label="Menu"><i class="fa-solid fa-bars"></i></button>
  <nav class="links" id="links">
   <a href="#home">Home</a><a href="#about">About Us</a><a href="#for-sale">For Sale</a><a href="#for-rent">For Rent</a><a href="#services">Services</a><a href="#map">GeoWeb Map</a><a href="#ai">Ask the AI</a><a href="#contact">Contact Us</a>
@@ -102,7 +102,7 @@ section.band{padding:64px 0}section.alt{background:var(--alt)}
 
 <style>
 footer{background:#0a1d33;color:#dfe7ef;padding:48px 0 22px;margin-top:0}
-footer h4{color:#fff;font-size:18px}footer a{color:#dfe7ef;text-decoration:none}footer a:hover{color:var(--gold)}
+footer h4{color:#fff;font-size:18px}.flogo .word{border-color:#fff}.flogo .word b{color:#fff}.flogo .word small{color:#b9c6d4}.flogo svg path[stroke="#0F2C4C"]{stroke:#fff}footer a{color:#dfe7ef;text-decoration:none}footer a:hover{color:var(--gold)}
 .fgrid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1.2fr;gap:28px}@media(max-width:820px){.fgrid{grid-template-columns:1fr 1fr}}@media(max-width:480px){.fgrid{grid-template-columns:1fr}}
 footer ul{list-style:none;padding:0;margin:0;display:grid;gap:6px}
 .social{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.social a{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#16314f;font-size:19px}.social a:hover{background:var(--gold);color:#0a1d33}
@@ -112,7 +112,10 @@ footer ul{list-style:none;padding:0;margin:0;display:grid;gap:6px}
 </style>
 <footer>
  <div class="wrap fgrid">
-  <div><div style="background:#fff;border-radius:8px;padding:8px 12px;display:inline-block"><img src="img/logo.png" alt="Unique Estate" style="height:70px;width:auto;display:block"></div><p>The verified apartment marketplace for Rwanda, for buyers and tenants at home and abroad.</p><p class="small"><b>Unique Estate, powered by Ecogenius Consultants Ltd</b> · <a href="https://ecogenius.rw">ecogenius.rw</a></p>
+  <div><a class="logo flogo" href="#home" aria-label="Unique Estate home">
+  <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 40a26 26 0 0 0 50-6" fill="none" stroke="#C9A227" stroke-width="3" stroke-linecap="round"/><path d="M14 24 32 10l18 14" fill="none" stroke="#C9A227" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M18 24v16a14 14 0 0 0 28 0V24" fill="none" stroke="#0F2C4C" stroke-width="5"/><rect x="25" y="28" width="4" height="16" fill="#2E7D5B"/><rect x="30" y="23" width="4" height="21" fill="#2E7D5B"/><rect x="35" y="30" width="4" height="14" fill="#2E7D5B"/></svg>
+  <span class="word"><b>UNIQUE <span>ESTATE</span></b><small>BUY · RENT · INVEST · GLOBALLY</small></span>
+ </a><p>The verified apartment marketplace for Rwanda, for buyers and tenants at home and abroad.</p><p class="small"><b>Unique Estate, powered by Ecogenius Consultants Ltd</b> · <a href="https://ecogenius.rw">ecogenius.rw</a></p>
    <div class="social" aria-label="Social media">
     <a href="#" data-social="x" aria-label="X"><i class="fa-brands fa-x-twitter"></i></a>
     <a href="#" data-social="instagram" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
