@@ -4,8 +4,8 @@
 "Unique Estate" (two words, capital U and E). Credit line on every page: **Unique Estate, powered by Ecogenius Consultants Ltd**, linked to ecogenius.rw.
 
 ## Logo
-* Website header: the flat house mark (gold roof, navy "U" holding three green towers, gold swoosh) with the wordmark "UNIQUE" in navy and "ESTATE" in gold, and "BUY · RENT · INVEST · GLOBALLY" beneath. It is drawn in code (SVG) in `frontend/index.html`.
-* Website footer: the 3D logo from the investor proposal (`frontend/img/logo.png`), on a white panel.
+* Website header and footer: the flat house mark (gold roof, navy "U" holding three green towers, gold swoosh) with the wordmark "UNIQUE" in navy and "ESTATE" in gold, and "BUY · RENT · INVEST · GLOBALLY" beneath. It is drawn in code (SVG) in `frontend/index.html`.
+* Website footer: the same flat logo, with the navy parts in white on the dark background.
 * `logo-full.png` and `logo-icon.png`: the 3D logo at full size, for print, documents and social profiles.
 * Do not stretch, recolour or redraw the logo.
 
