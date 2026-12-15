@@ -7,6 +7,10 @@ const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const h = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeUrl = u => (typeof u === 'string' && (/^https:\/\//.test(u) || /^\/_blob\//.test(u) || /^img\/[\w.-]+$/.test(u))) ? u : 'img/vision-city.jpg';
+const safeVid = u => (typeof u === 'string' && (/^\/_blob\//.test(u) || /^media\/[\w.-]+$/.test(u))) ? u : null;
+const extVid = u => (typeof u === 'string' && /^https:\/\//.test(u)) ? u : null;
+const VKINDS = ['Architectural animation','Walkthrough video','Drone film','Virtual 3D tour','Construction progress'];
+const SITE_URL = 'https://claude.ai/artifact/B6XDYpq9HP7Qp69NnfLF1D';
 const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); };
 const dayOf = t => { const d = new Date(t); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); };
 const fmtDate = t => t ? new Date(t).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'}) : '';
@@ -21,7 +25,7 @@ const SAMPLE = [
  {id:'kibagabaga-heights-3-bed',title:'Kibagabaga Heights, 3-bed',mode:'sale',status:'Under construction',district:'Gasabo',sector:'Kibagabaga',type:'Apartment',beds:3,baths:2,size:128,balcony:9,furnished:'Unfurnished',payment:'30% deposit + 18 instalments; mortgage-ready',price:165000000,badge:'Gold',checked:'2026-12-09',progress:62,lat:-1.929,lng:30.113,featured:true,images:['img/twin-towers.jpg','img/interior.jpg','img/tower-entrance.jpg'],desc:'Three-bedroom apartment in a mid-rise development with lift, parking and a children\'s garden. Handover planned after structural completion.'},
  {id:'kacyiru-park-residences-2-bed',title:'Kacyiru Park Residences, 2-bed',mode:'sale',status:'Newly completed',district:'Gasabo',sector:'Kacyiru',type:'Apartment',beds:2,baths:2,size:96,furnished:'Semi-furnished',payment:'Cash or bank mortgage',price:138000000,badge:'Gold',checked:'2026-12-07',lat:-1.942,lng:30.087,featured:true,images:['img/tower-entrance.jpg','img/interior.jpg'],desc:'Newly completed two-bedroom unit close to government offices and embassies.'},
  {id:'kicukiro-garden-flats-1-bed',title:'Kicukiro Garden Flats, 1-bed',mode:'sale',status:'Existing',district:'Kicukiro',sector:'Niboye',type:'Apartment',beds:1,baths:1,size:64,furnished:'Furnished',payment:'Cash; instalments on request',price:72000000,badge:'Gold',checked:'2026-12-05',lat:-1.984,lng:30.108,images:['img/townhouses.jpg','img/interior.jpg'],desc:'Furnished one-bedroom flat in a quiet garden compound.'},
- {id:'vision-city-phase-2-3-bed',title:'Vision City Phase 2, 3-bed',mode:'sale',status:'Under construction',district:'Gasabo',sector:'Gacuriro',type:'Apartment',beds:3,baths:3,size:145,furnished:'Unfurnished',payment:'Developer instalment plan; mortgage-ready',price:210000000,badge:'Silver',checked:'2026-12-02',progress:35,lat:-1.918,lng:30.095,featured:true,images:['img/vision-city.jpg','img/estate-aerial.jpg','img/villas.jpg'],desc:'Apartments, row houses and villas in the second phase of Vision City. Watch the project film on the home page.'},
+ {id:'vision-city-phase-2-3-bed',title:'Vision City Phase 2, 3-bed',mode:'sale',status:'Under construction',district:'Gasabo',sector:'Gacuriro',type:'Apartment',beds:3,baths:3,size:145,furnished:'Unfurnished',payment:'Developer instalment plan; mortgage-ready',price:210000000,badge:'Silver',checked:'2026-12-02',progress:35,lat:-1.918,lng:30.095,featured:true,images:['img/vision-city.jpg','img/estate-aerial.jpg','img/villas.jpg'],videos:[{url:'media/film.mp4',kind:'Drone film',title:'Vision City Phase 2 project film'}],desc:'Apartments, row houses and villas in the second phase of Vision City. Watch the project film on the home page.'},
  {id:'kagarama-residences-2-bed',title:'Kagarama Residences, 2-bed',mode:'sale',status:'Under construction',district:'Kicukiro',sector:'Kagarama',type:'Apartment',beds:2,baths:2,size:88,furnished:'Unfurnished',payment:'20% deposit + 24 instalments',price:89000000,badge:'Silver',checked:'2026-11-28',progress:48,lat:-1.991,lng:30.094,images:['img/night-campus.jpg','img/green-towers.jpg'],desc:'Two-bedroom apartment in a new residential campus with landscaped walkways.'},
  {id:'kimihurura-terrace-2-bed',title:'Kimihurura Terrace, 2-bed',mode:'rent',status:'For rent',district:'Gasabo',sector:'Kimihurura',type:'Apartment',beds:2,baths:2,size:110,furnished:'Furnished',payment:'Monthly; 3 months upfront',price:1450000,badge:'Silver',checked:'2026-12-08',lat:-1.951,lng:30.081,featured:true,images:['img/garden-pool.jpg','img/interior.jpg'],desc:'Furnished two-bedroom apartment with pool and garden, popular with embassy and NGO staff.'},
  {id:'rebero-view-3-bed',title:'Rebero View, 3-bed',mode:'rent',status:'For rent',district:'Kicukiro',sector:'Rebero',type:'Apartment',beds:3,baths:2,size:140,furnished:'Unfurnished',payment:'Monthly or quarterly',price:1100000,badge:'Gold',checked:'2026-12-06',lat:-1.990,lng:30.072,images:['img/villas.jpg','img/townhouses.jpg'],desc:'Three-bedroom unit with city views from Rebero hill.'},
@@ -65,7 +69,7 @@ function toast(msg){ const t=document.createElement('div'); t.textContent=msg; t
 function card(l){
  const img = safeUrl((l.images||[])[0]);
  return `<article class="card">
- <a class="ph" href="#listing-${h(l.id)}"><img src="${h(img)}" alt="${h(l.title)}" loading="lazy"><span class="tags"><span class="tag ${h(l.badge)}"><i class="fa-solid fa-shield-halved"></i> ${h(l.badge)} verified</span><span class="tag st">${h(l.status)}</span></span></a>
+ <a class="ph" href="#listing-${h(l.id)}"><img src="${h(img)}" alt="${h(l.title)}" loading="lazy"><span class="tags"><span class="tag ${h(l.badge)}"><i class="fa-solid fa-shield-halved"></i> ${h(l.badge)} verified</span><span class="tag st">${h(l.status)}</span>${(l.videos||[]).length?`<span class="tag" style="background:#0F2C4C;color:#fff"><i class="fa-solid fa-circle-play"></i> ${h((l.videos[0].kind||"Video").split(" ")[0]==="Architectural"?"Animation":"Video")}</span>`:""}</span></a>
  <div class="body">
   <h3><a href="#listing-${h(l.id)}" style="text-decoration:none">${h(l.title)}</a></h3>
   <div class="muted"><i class="fa-solid fa-location-dot"></i> ${h(l.sector)}, ${h(l.district)}</div>
@@ -284,8 +288,10 @@ function listingPage(id){
   <h1 style="font-size:clamp(30px,4vw,44px)">${h(l.title)}</h1>
   <p><span class="tag ${h(l.badge)}"><i class="fa-solid fa-shield-halved"></i> ${h(l.badge)} verified</span> <span class="muted">last checked ${h(l.checked||'')} · ${h(l.status)}${l.progress?', ' + h(l.progress) + '% complete':''}</span></p>
   <div class="two" style="align-items:start">
-   <div><div class="gal" id="gal">${(l.images||[]).map(u=>`<img src="${h(safeUrl(u))}" alt="${h(l.title)}">`).join('')}</div>
-   ${(l.images||[]).length>1?`<div style="display:flex;gap:8px;margin-top:8px"><button class="btn sec sm" id="gp" aria-label="Previous photo">‹</button><button class="btn sec sm" id="gn" aria-label="Next photo">›</button><span class="small muted" style="align-self:center">${(l.images||[]).length} photos</span></div>`:''}
+   ${(()=>{ const vids=(l.videos||[]).filter(v=>safeVid(v.url)), ext=(l.videos||[]).filter(v=>!safeVid(v.url)&&extVid(v.url)); const n=vids.length+(l.images||[]).length;
+   return `<div><div class="gal" id="gal">${vids.map(v=>`<video src="${h(safeVid(v.url))}" controls playsinline preload="metadata" poster="${h(safeUrl((l.images||[])[0]))}" aria-label="${h(v.kind||'Video')}"></video>`).join('')}${(l.images||[]).map(u=>`<img src="${h(safeUrl(u))}" alt="${h(l.title)}">`).join('')}</div>
+   ${(vids.length||ext.length)?`<div class="chips" style="margin-top:8px">${vids.map((v,i)=>`<button type="button" data-slide="${i}"><i class="fa-solid fa-circle-play"></i> ${h(v.title||v.kind||'Video')}</button>`).join('')}${ext.map(v=>`<a class="btn sm sec" href="${h(extVid(v.url))}" rel="noopener"><i class="fa-solid fa-up-right-from-square"></i> ${h(v.title||v.kind||'Video')} (opens in a new tab)</a>`).join('')}</div>`:''}
+   ${n>1?`<div style="display:flex;gap:8px;margin-top:8px"><button class="btn sec sm" id="gp" aria-label="Previous">‹</button><button class="btn sec sm" id="gn" aria-label="Next">›</button><span class="small muted" style="align-self:center">${vids.length?vids.length+' video'+(vids.length>1?'s':'')+' · ':''}${(l.images||[]).length} photos</span></div>`:''}`; })()}
    <p style="margin-top:14px">${h(l.desc||'')}</p></div>
    <div><div class="kv">${facts.map(f=>`<div>${h(f[0])}</div><div>${h(f[1])}</div>`).join('')}</div>
    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px"><button class="btn" id="orderbtn"><i class="fa-solid fa-cart-shopping"></i> ${l.mode==='rent'?'Apply to rent':'Order / reserve'}</button><a class="btn sec" href="#chat"><i class="fa-solid fa-comments"></i> Chat with an agent</a></div>
@@ -298,7 +304,7 @@ function listingPage(id){
 function afterListing(id){
  const l = S.listings.find(x => x.id === id); if (!l) return;
  const g = $('#gal'); const step = d => g.scrollBy({left: d*g.clientWidth, behavior:'smooth'});
- $('#gp')?.addEventListener('click',()=>step(-1)); $('#gn')?.addEventListener('click',()=>step(1));
+ $('#gp')?.addEventListener('click',()=>step(-1)); $$('[data-slide]').forEach(b=>b.addEventListener('click',()=>g.scrollTo({left:+b.dataset.slide*g.clientWidth,behavior:'smooth'}))); $('#gn')?.addEventListener('click',()=>step(1));
  g?.addEventListener('keydown', e => { if (e.key==='ArrowLeft') step(-1); if (e.key==='ArrowRight') step(1); }); if (g) g.tabIndex = 0;
  $('#orderbtn').addEventListener('click', () => orderDialog({listing:l}));
  const show = t => {
@@ -469,7 +475,7 @@ function aiBox(seed){
 V.ai = () => `<div class="pagehead"><div class="wrap"><h1>Ask the AI</h1><p>Instant answers for buyers and tenants, at any hour</p></div></div><section class="band"><div class="wrap two" style="align-items:start"><div>${aiBox('')}</div><div class="panel"><h3>What the assistant answers</h3><ul><li><b>Where to buy or rent:</b> matches budget, bedrooms, district and nearby places</li><li><b>Typical prices:</b> ranges by district from our listings</li><li><b>Exchange rates:</b> RWF, USD, EUR, GBP and CAD at our reference rates</li><li><b>Affordability:</b> monthly cost from deposit, income and mortgage rate</li><li><b>Buying steps:</b> the process for diaspora and foreign buyers</li></ul><p class="small muted">It never gives legal or investment advice, and hands over to a human agent when unsure.</p></div></div></section>`;
 const AI_TOOLS = () => [
  {name:'search_listings', description:'Search published Unique Estate apartments in Rwanda. Returns matching listings with price in RWF, beds, size, district, sector, status, payment terms, verification badge, last-checked date and distance in metres to the nearest school, health facility, market or bank and bus stop where known.', inputSchema:{type:'object',properties:{mode:{type:'string',enum:['sale','rent']},district:{type:'string'},sector:{type:'string'},minBeds:{type:'number'},maxPriceRWF:{type:'number'},furnished:{type:'string'},nearSchoolMaxMetres:{type:'number'}}},
-  execute: q => pub().filter(l => (!q.mode||l.mode===q.mode) && (!q.district||l.district.toLowerCase()===String(q.district).toLowerCase()) && (!q.sector||l.sector.toLowerCase().includes(String(q.sector).toLowerCase())) && (q.minBeds==null||l.beds>=q.minBeds) && (!q.maxPriceRWF||l.price<=q.maxPriceRWF) && (!q.furnished||l.furnished.toLowerCase().startsWith(String(q.furnished).toLowerCase().slice(0,4))) && (!q.nearSchoolMaxMetres || (nearest(l,'school')?.m ?? 1e9) <= q.nearSchoolMaxMetres)).slice(0,8).map(l => ({id:l.id,title:l.title,mode:l.mode,priceRWF:l.price,beds:l.beds,size_m2:l.size,district:l.district,sector:l.sector,status:l.status,payment:l.payment,furnished:l.furnished,badge:l.badge,lastChecked:l.checked,link:'#listing-'+l.id,nearest:Object.fromEntries(['school','health','market','bus'].map(k=>[k,nearest(l,k)?.m??null]))}))},
+  execute: q => pub().filter(l => (!q.mode||l.mode===q.mode) && (!q.district||l.district.toLowerCase()===String(q.district).toLowerCase()) && (!q.sector||l.sector.toLowerCase().includes(String(q.sector).toLowerCase())) && (q.minBeds==null||l.beds>=q.minBeds) && (!q.maxPriceRWF||l.price<=q.maxPriceRWF) && (!q.furnished||l.furnished.toLowerCase().startsWith(String(q.furnished).toLowerCase().slice(0,4))) && (!q.nearSchoolMaxMetres || (nearest(l,'school')?.m ?? 1e9) <= q.nearSchoolMaxMetres)).slice(0,8).map(l => ({id:l.id,title:l.title,mode:l.mode,priceRWF:l.price,beds:l.beds,size_m2:l.size,district:l.district,sector:l.sector,status:l.status,payment:l.payment,furnished:l.furnished,badge:l.badge,lastChecked:l.checked,link:'#listing-'+l.id,videos:(l.videos||[]).map(v=>v.kind),nearest:Object.fromEntries(['school','health','market','bus'].map(k=>[k,nearest(l,k)?.m??null]))}))},
  {name:'convert_currency', description:'Convert an amount between RWF, USD, EUR, GBP and CAD at Unique Estate reference rates (RWF per unit).', inputSchema:{type:'object',properties:{amount:{type:'number'},from:{type:'string'},to:{type:'string'}},required:['amount','from','to']},
   execute: ({amount,from,to}) => { const r = {RWF:1, ...S.settings.rates}; const f = r[String(from).toUpperCase()], t = r[String(to).toUpperCase()]; if (!f||!t) throw new Error('Unknown currency'); return {result: Math.round(amount*f/t), rates:S.settings.rates, ratesDate:S.settings.ratesDate||today()}; }},
  {name:'affordability', description:'Estimate the monthly mortgage payment for a price in RWF given a deposit percentage, annual interest rate and term in years, and the share of a monthly income it takes. Income may be in any supported currency.', inputSchema:{type:'object',properties:{priceRWF:{type:'number'},depositPct:{type:'number'},ratePct:{type:'number'},years:{type:'number'},monthlyIncome:{type:'number'},incomeCurrency:{type:'string'}},required:['priceRWF']},
@@ -755,7 +761,7 @@ function pListings(){
  if (e) return listingForm(e);
  return `<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><p class="muted" style="margin:0">${L.length} listings, featured and verified ones included. Click Edit to change any detail, swap the photos, change the badge or remove it from the home page. Changes go live the moment you save.</p>${can?'<button class="btn" id="newl"><i class="fa-solid fa-plus"></i> Add a new apartment</button>':'<p class="small">Only editors can add listings.</p>'}</div>
  ${S.listingsLive?'':'<p class="note small">The database has no listings yet; the website shows the sample listings. Add your first apartment to replace them.</p>'}
- <div class="scroll" style="margin-top:12px"><table class="stack"><thead><tr><th>Photo</th><th>Apartment</th><th>Price</th><th>Status</th><th></th></tr></thead><tbody>${L.map(l=>`<tr><td><img src="${h(safeUrl((l.images||[])[0]))}" alt="" style="width:90px;aspect-ratio:4/3;object-fit:cover;border-radius:4px"></td><td><b>${h(l.title)}</b><br><span class="small">${h(l.sector)}, ${h(l.district)} · ${h(l.badge)} · checked ${h(l.checked)}</span></td><td>${h(money(l.price,l.mode))}</td><td>${l.published===false?'Hidden':'Live'}${l.featured?' · featured':''}${l.demoPhotos?'<br><span class="pill new">Demo photos: replace</span>':''}</td><td>${can&&S.listingsLive?`<button class="btn sm sec" data-ed="${h(l.id)}">Edit</button>`:''}</td></tr>`).join('')}</tbody></table></div>`;
+ <div class="scroll" style="margin-top:12px"><table class="stack"><thead><tr><th>Photo</th><th>Apartment</th><th>Price</th><th>Status</th><th></th></tr></thead><tbody>${L.map(l=>`<tr><td><img src="${h(safeUrl((l.images||[])[0]))}" alt="" style="width:90px;aspect-ratio:4/3;object-fit:cover;border-radius:4px"></td><td><b>${h(l.title)}</b><br><span class="small">${h(l.sector)}, ${h(l.district)} · ${h(l.badge)} · checked ${h(l.checked)}</span></td><td>${h(money(l.price,l.mode))}</td><td>${l.published===false?'Hidden':'Live'}${l.featured?' · featured':''}${l.demoPhotos?'<br><span class="pill new">Demo photos: replace</span>':''}</td><td style="white-space:nowrap">${can&&S.listingsLive?`<button class="btn sm sec" data-ed="${h(l.id)}">Edit</button> `:''}<button class="btn sm sec" data-sh="${h(l.id)}"><i class="fa-solid fa-share-nodes"></i> Share</button></td></tr>`).join('')}</tbody></table></div>`;
 }
 function listingForm(e){
  const sel = (n, opts, v) => `<select name="${n}" id="lf-${n}">${opts.map(o=>`<option ${String(o)===String(v)?'selected':''}>${h(o)}</option>`).join('')}</select>`;
@@ -784,18 +790,38 @@ function listingForm(e){
  <label for="lf-desc">Description</label><textarea name="desc" id="lf-desc" rows="3">${h(e.desc||'')}</textarea>
  <label for="lf-ph">Photos (first photo is the cover)</label><input id="lf-ph" type="file" accept="image/*" multiple>
  <div id="lf-prev" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">${(e.images||[]).map((u,i)=>`<span style="position:relative"><img src="${h(safeUrl(u))}" alt="" style="width:110px;aspect-ratio:4/3;object-fit:cover;border-radius:4px"><button type="button" data-rm="${i}" aria-label="Remove photo" style="position:absolute;top:2px;right:2px;min-height:28px">✕</button></span>`).join('')}</div>
+ <fieldset class="panel" style="margin-top:14px"><legend><b>Videos and architectural animations</b></legend>
+  <p class="small muted" style="margin-top:0">Upload a video file (MP4, up to 32 MB; ask us to compress larger films) or paste a YouTube or Vimeo link. Uploaded videos play inside the listing; links open in a new tab.</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 12px"><div><label for="lf-vk">Type</label><select id="lf-vk">${VKINDS.map(k=>`<option>${k}</option>`).join('')}</select></div><div><label for="lf-vt">Title (optional)</label><input id="lf-vt" placeholder="e.g. 3-bed unit walkthrough"></div></div>
+  <label for="lf-vf">Upload a video file</label><input id="lf-vf" type="file" accept="video/mp4,video/webm,video/quicktime">
+  <label for="lf-vl">or paste a link</label><div style="display:flex;gap:8px"><input id="lf-vl" type="url" placeholder="https://www.youtube.com/watch?v=..."><button type="button" class="btn sm navy" id="lf-vadd">Add link</button></div>
+  <div id="lf-vids" style="margin-top:10px"></div></fieldset>
  <div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:10px"><label style="font-weight:400;display:flex;gap:6px;align-items:center"><input type="checkbox" name="featured" ${e.featured?'checked':''} style="width:20px;min-height:20px"> Featured on home page</label><label style="font-weight:400;display:flex;gap:6px;align-items:center"><input type="checkbox" name="published" ${e.published!==false?'checked':''} style="width:20px;min-height:20px"> Published on website</label></div>
  <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><button class="btn">Save and post</button><button type="button" class="btn sec" id="lcancel">Cancel</button>${e.id?'<button type="button" class="btn sec" id="ldel" style="margin-left:auto">Delete listing</button>':''}</div><div class="fmsg"></div></form>`;
 }
 function bListings(){
  $('#newl')?.addEventListener('click', () => { editing = '__new'; S.portalTab='listings'; $('#pbody').innerHTML = listingForm({checked:today(), published:true, images:[]}); bindLForm({}); });
  $$('[data-ed]').forEach(b => b.addEventListener('click', () => { editing = b.dataset.ed; renderPortal(); }));
+ $$('[data-sh]').forEach(b => b.addEventListener('click', () => shareDialog(S.listings.find(l=>l.id===b.dataset.sh), false)));
  if ($('#lform')) bindLForm(S.listings.find(l=>l.id===editing) || {});
 }
 function bindLForm(e){
  const f = $('#lform'); let imgs = [...(e.images||[])];
  const prev = () => { $('#lf-prev').innerHTML = imgs.map((u,i)=>`<span style="position:relative"><img src="${h(safeUrl(u))}" alt="" style="width:110px;aspect-ratio:4/3;object-fit:cover;border-radius:4px"><button type="button" data-rm="${i}" aria-label="Remove photo" style="position:absolute;top:2px;right:2px;min-height:28px">✕</button></span>`).join(''); $$('[data-rm]',f).forEach(b=>b.addEventListener('click',()=>{imgs.splice(+b.dataset.rm,1);prev();})); };
  prev();
+ let vids = [...(e.videos||[])];
+ const vprev = () => { $('#lf-vids').innerHTML = vids.map((v,i)=>`<div style="display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)"><i class="fa-solid ${safeVid(v.url)?'fa-film':'fa-link'}"></i><span style="flex:1"><b>${h(v.kind)}</b>${v.title?' · '+h(v.title):''}<br><span class="small muted" style="overflow-wrap:anywhere">${safeVid(v.url)?'Uploaded video':h(v.url)}</span></span><button type="button" class="btn sm sec" data-vrm="${i}">Remove</button></div>`).join('') || '<p class="small muted">No videos yet.</p>'; $$('[data-vrm]',f).forEach(b=>b.addEventListener('click',()=>{vids.splice(+b.dataset.vrm,1);vprev();})); };
+ vprev();
+ const vmeta = () => ({kind:$('#lf-vk').value, title:$('#lf-vt').value.trim().slice(0,80)});
+ $('#lf-vadd').addEventListener('click', () => { const u = $('#lf-vl').value.trim(); if (!/^https:\/\//.test(u)) { toast('Paste a full https:// link'); return; } vids.push({url:u, ...vmeta()}); $('#lf-vl').value=''; $('#lf-vt').value=''; vprev(); });
+ $('#lf-vf').addEventListener('change', async ev => {
+  const file = ev.target.files[0]; if (!file) return; const msg = $('.fmsg', f);
+  if (!S.assets){ toast('Video upload is for editors only.'); return; }
+  if (file.size > 32*1024*1024){ msg.innerHTML = `<p class="note">This video is ${(file.size/1048576).toFixed(0)} MB; the limit is 32 MB. Compress it (720p MP4 is plenty) or upload it to YouTube and paste the link.</p>`; ev.target.value=''; return; }
+  msg.textContent = 'Uploading video… keep this page open.';
+  try { const a = await S.assets.upload(file); vids.push({url:a.url || '/_blob/'+a.id, ...vmeta()}); $('#lf-vt').value=''; vprev(); msg.textContent = 'Video uploaded. Click "Save and post" to publish it.'; } catch(err){ msg.textContent = 'Upload failed: ' + (err.message||err.code); }
+  ev.target.value='';
+ });
  $('#lf-ph').addEventListener('change', async ev => {
   if (!S.assets){ toast('Photo upload is for editors only.'); return; }
   const files = [...ev.target.files]; const msg = $('.fmsg', f);
@@ -809,9 +835,35 @@ function bindLForm(e){
   if (!imgs.length){ $('.fmsg',f).innerHTML='<p class="note">Add at least one photo.</p>'; return; }
   const id = e.id || slugify(d.title) + '-' + Date.now().toString(36).slice(-4);
   const num = k => d[k]===''||d[k]==null ? null : +d[k];
-  const doc = {title:d.title, mode:d.mode, status:d.mode==='rent'?'For rent':d.status, district:d.district, sector:d.sector, type:d.type, beds:num('beds')||0, baths:num('baths')||1, size:num('size')||0, furnished:d.furnished, price:num('price')||0, payment:d.payment, badge:d.badge, checked:d.checked||today(), progress:num('progress'), lat:num('lat'), lng:num('lng'), desc:d.desc, images:imgs, demoPhotos: !!e.demoPhotos && imgs.every(u => /^img\//.test(u)), featured:!!f.featured.checked, published:!!f.published.checked, updatedAt:Date.now(), createdAt:e.createdAt||Date.now(), createdBy:e.createdBy||S.me?.id||'admin'};
-  try { await S.db.doc('listings/'+id).set(doc); toast('Saved. It is now live on the website.'); editing=null; renderPortal(); } catch(err){ $('.fmsg',f).innerHTML = `<p class="note">Not saved (${h(err.code||'error')}). Only editors can post listings.</p>`; }
+  const doc = {title:d.title, mode:d.mode, status:d.mode==='rent'?'For rent':d.status, district:d.district, sector:d.sector, type:d.type, beds:num('beds')||0, baths:num('baths')||1, size:num('size')||0, furnished:d.furnished, price:num('price')||0, payment:d.payment, badge:d.badge, checked:d.checked||today(), progress:num('progress'), lat:num('lat'), lng:num('lng'), desc:d.desc, images:imgs, videos:vids, demoPhotos: !!e.demoPhotos && imgs.every(u => /^img\//.test(u)), featured:!!f.featured.checked, published:!!f.published.checked, updatedAt:Date.now(), createdAt:e.createdAt||Date.now(), createdBy:e.createdBy||S.me?.id||'admin'};
+  try { await S.db.doc('listings/'+id).set(doc); toast('Saved. It is now live on the website.'); editing=null; renderPortal(); if (doc.published) shareDialog({id, ...doc}, !e.id); } catch(err){ $('.fmsg',f).innerHTML = `<p class="note">Not saved (${h(err.code||'error')}). Only editors can post listings.</p>`; }
  });
+}
+
+/* ---- social sharing ---- */
+function caption(l){
+ const url = (S.settings.siteUrl || SITE_URL) + '#listing-' + l.id;
+ const kind = (l.videos||[]).length ? ' Watch the ' + String((l.videos[0].kind||'video')).toLowerCase() + ' on the listing.' : '';
+ const what = (l.beds ? l.beds + '-bedroom ' : '') + String(l.type||'apartment').toLowerCase();
+ return {url, text:`${l.mode==='rent'?'For rent':'New for sale'} on Unique Estate: ${l.title}, ${l.sector}, ${l.district}.\n${what}, ${l.size} m², ${String(l.furnished||'').toLowerCase()}. ${money(l.price,l.mode)}. ${l.badge}-verified, checked ${l.checked}.${kind}\nBook a video call or site visit: ${url}\n#Kigali #Rwanda #RealEstate #ApartmentsForSale #UniqueEstate`};
+}
+function shareDialog(l, isNew){
+ if (!l) return;
+ const c = caption(l), u = encodeURIComponent(c.url), t = encodeURIComponent(c.text);
+ const d = dialog(`<h3>${isNew?'New apartment posted. Share it on social media':'Share this apartment'}</h3>
+  <label for="sh-t">Post text (edit before copying)</label><textarea id="sh-t" rows="7">${h(c.text)}</textarea>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+   <a class="btn sm navy" href="https://www.facebook.com/sharer/sharer.php?u=${u}" rel="noopener"><i class="fa-brands fa-facebook-f"></i> Facebook</a>
+   <a class="btn sm navy" id="sh-x" href="https://twitter.com/intent/tweet?text=${t}" rel="noopener"><i class="fa-brands fa-x-twitter"></i> X</a>
+   <a class="btn sm navy" href="https://www.linkedin.com/sharing/share-offsite/?url=${u}" rel="noopener"><i class="fa-brands fa-linkedin-in"></i> LinkedIn</a>
+   <a class="btn sm green" id="sh-wa" href="https://wa.me/?text=${t}" rel="noopener"><i class="fa-brands fa-whatsapp"></i> WhatsApp</a>
+   <button type="button" class="btn sm sec" id="sh-copy"><i class="fa-regular fa-copy"></i> Copy text for Instagram and YouTube</button>
+  </div>
+  <p class="small muted">Each button opens that network with the post ready; you confirm it there. For Instagram and YouTube, copy the text and add the listing photos or video in their app. Automatic posting to all five at once needs a Buffer connection.</p>
+  <button class="btn sec" data-close style="margin-top:6px">Close</button>`);
+ const ta = $('#sh-t', d);
+ ta.addEventListener('input', () => { const t2 = encodeURIComponent(ta.value); $('#sh-x',d).href = 'https://twitter.com/intent/tweet?text=' + t2; $('#sh-wa',d).href = 'https://wa.me/?text=' + t2; });
+ $('#sh-copy', d).addEventListener('click', () => navigator.clipboard.writeText(ta.value).then(()=>toast('Post text copied'),()=>{ ta.select(); toast('Select all and copy'); }));
 }
 
 /* ---- email outbox ---- */
@@ -851,12 +903,13 @@ function pSettings(){
  return `<form id="setf" class="panel" style="max-width:640px"><h3>Reference exchange rates (RWF per unit)</h3><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:0 12px">${['USD','EUR','GBP','CAD'].map(c=>`<div><label>${c}<input name="${c}" type="number" step="0.01" value="${h(r[c])}"></label></div>`).join('')}</div>
  <label>Rates dated<input name="ratesDate" type="date" value="${h(S.settings.ratesDate||today())}"></label>
  <label>Notification email<input name="notifyEmail" type="email" value="${h(S.settings.notifyEmail||NOTIFY_EMAIL)}"></label>
+ <label>Website address used in social posts<input name="siteUrl" type="url" value="${h(S.settings.siteUrl||SITE_URL)}"></label>
  <label>Most open requests per person<input name="maxOpen" type="number" min="1" max="50" value="${h(S.settings.maxOpen||MAX_OPEN)}"></label>
  <button class="btn" style="margin-top:12px">Save settings</button></form>`;
 }
 function bSettings(){
  $('#setf').addEventListener('submit', async e => { e.preventDefault(); const d = Object.fromEntries(new FormData(e.target));
-  try { await S.db.doc('settings/main').set({rates:{USD:+d.USD,EUR:+d.EUR,GBP:+d.GBP,CAD:+d.CAD}, ratesDate:d.ratesDate, notifyEmail:d.notifyEmail, maxOpen:+d.maxOpen}); toast('Settings saved'); } catch(err){ toast('Not saved: only editors can change settings'); } });
+  try { await S.db.doc('settings/main').set({rates:{USD:+d.USD,EUR:+d.EUR,GBP:+d.GBP,CAD:+d.CAD}, ratesDate:d.ratesDate, notifyEmail:d.notifyEmail, siteUrl:d.siteUrl, maxOpen:+d.maxOpen}); toast('Settings saved'); } catch(err){ toast('Not saved: only editors can change settings'); } });
 }
 
 /* ===================== routing & analytics ===================== */

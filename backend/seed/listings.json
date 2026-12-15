@@ -127,7 +127,14 @@
   "createdAt": 1797256620000,
   "updatedAt": 1797256800000,
   "createdBy": "admin",
-  "demoPhotos": true
+  "demoPhotos": true,
+  "videos": [
+   {
+    "url": "media/film.mp4",
+    "kind": "Drone film",
+    "title": "Vision City Phase 2 project film"
+   }
+  ]
  },
  {
   "id": "kagarama-residences-2-bed",
