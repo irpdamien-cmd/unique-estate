@@ -55,6 +55,19 @@
    ]
   },
   "assets": {},
-  "sample": {}
+  "sample": {},
+  "mcp": {
+   "servers": [
+    {
+     "server": "Buffer",
+     "tools": [
+      "get_account",
+      "list_channels",
+      "create_post",
+      "create_idea"
+     ]
+    }
+   ]
+  }
  }
 }

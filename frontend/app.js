@@ -761,7 +761,7 @@ function pListings(){
  if (e) return listingForm(e);
  return `<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><p class="muted" style="margin:0">${L.length} listings, featured and verified ones included. Click Edit to change any detail, swap the photos, change the badge or remove it from the home page. Changes go live the moment you save.</p>${can?'<button class="btn" id="newl"><i class="fa-solid fa-plus"></i> Add a new apartment</button>':'<p class="small">Only editors can add listings.</p>'}</div>
  ${S.listingsLive?'':'<p class="note small">The database has no listings yet; the website shows the sample listings. Add your first apartment to replace them.</p>'}
- <div class="scroll" style="margin-top:12px"><table class="stack"><thead><tr><th>Photo</th><th>Apartment</th><th>Price</th><th>Status</th><th></th></tr></thead><tbody>${L.map(l=>`<tr><td><img src="${h(safeUrl((l.images||[])[0]))}" alt="" style="width:90px;aspect-ratio:4/3;object-fit:cover;border-radius:4px"></td><td><b>${h(l.title)}</b><br><span class="small">${h(l.sector)}, ${h(l.district)} · ${h(l.badge)} · checked ${h(l.checked)}</span></td><td>${h(money(l.price,l.mode))}</td><td>${l.published===false?'Hidden':'Live'}${l.featured?' · featured':''}${l.demoPhotos?'<br><span class="pill new">Demo photos: replace</span>':''}</td><td style="white-space:nowrap">${can&&S.listingsLive?`<button class="btn sm sec" data-ed="${h(l.id)}">Edit</button> `:''}<button class="btn sm sec" data-sh="${h(l.id)}"><i class="fa-solid fa-share-nodes"></i> Share</button></td></tr>`).join('')}</tbody></table></div>`;
+ <div class="scroll" style="margin-top:12px"><table class="stack"><thead><tr><th>Photo</th><th>Apartment</th><th>Price</th><th>Status</th><th></th></tr></thead><tbody>${L.map(l=>`<tr><td><img src="${h(safeUrl((l.images||[])[0]))}" alt="" style="width:90px;aspect-ratio:4/3;object-fit:cover;border-radius:4px"></td><td><b>${h(l.title)}</b><br><span class="small">${h(l.sector)}, ${h(l.district)} · ${h(l.badge)} · checked ${h(l.checked)}</span></td><td>${h(money(l.price,l.mode))}</td><td>${l.published===false?'Hidden':'Live'}${l.featured?' · featured':''}${l.demoPhotos?'<br><span class="pill new">Demo photos: replace</span>':''}${l.social?`<br><span class="small muted">Social: ${h(fmtDate(l.social.at))}</span>`:''}</td><td style="white-space:nowrap">${can&&S.listingsLive?`<button class="btn sm sec" data-ed="${h(l.id)}">Edit</button> `:''}<button class="btn sm sec" data-sh="${h(l.id)}"><i class="fa-solid fa-share-nodes"></i> Share</button></td></tr>`).join('')}</tbody></table></div>`;
 }
 function listingForm(e){
  const sel = (n, opts, v) => `<select name="${n}" id="lf-${n}">${opts.map(o=>`<option ${String(o)===String(v)?'selected':''}>${h(o)}</option>`).join('')}</select>`;
@@ -796,7 +796,7 @@ function listingForm(e){
   <label for="lf-vf">Upload a video file</label><input id="lf-vf" type="file" accept="video/mp4,video/webm,video/quicktime">
   <label for="lf-vl">or paste a link</label><div style="display:flex;gap:8px"><input id="lf-vl" type="url" placeholder="https://www.youtube.com/watch?v=..."><button type="button" class="btn sm navy" id="lf-vadd">Add link</button></div>
   <div id="lf-vids" style="margin-top:10px"></div></fieldset>
- <div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:10px"><label style="font-weight:400;display:flex;gap:6px;align-items:center"><input type="checkbox" name="featured" ${e.featured?'checked':''} style="width:20px;min-height:20px"> Featured on home page</label><label style="font-weight:400;display:flex;gap:6px;align-items:center"><input type="checkbox" name="published" ${e.published!==false?'checked':''} style="width:20px;min-height:20px"> Published on website</label></div>
+ <div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:10px"><label style="font-weight:400;display:flex;gap:6px;align-items:center"><input type="checkbox" name="featured" ${e.featured?'checked':''} style="width:20px;min-height:20px"> Featured on home page</label><label style="font-weight:400;display:flex;gap:6px;align-items:center"><input type="checkbox" name="published" ${e.published!==false?'checked':''} style="width:20px;min-height:20px"> Published on website</label><label style="font-weight:400;display:flex;gap:6px;align-items:center"><input type="checkbox" name="buffer" ${e.id?'':'checked'} style="width:20px;min-height:20px"> Post to our social media through Buffer when I save</label></div>
  <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><button class="btn">Save and post</button><button type="button" class="btn sec" id="lcancel">Cancel</button>${e.id?'<button type="button" class="btn sec" id="ldel" style="margin-left:auto">Delete listing</button>':''}</div><div class="fmsg"></div></form>`;
 }
 function bListings(){
@@ -836,7 +836,7 @@ function bindLForm(e){
   const id = e.id || slugify(d.title) + '-' + Date.now().toString(36).slice(-4);
   const num = k => d[k]===''||d[k]==null ? null : +d[k];
   const doc = {title:d.title, mode:d.mode, status:d.mode==='rent'?'For rent':d.status, district:d.district, sector:d.sector, type:d.type, beds:num('beds')||0, baths:num('baths')||1, size:num('size')||0, furnished:d.furnished, price:num('price')||0, payment:d.payment, badge:d.badge, checked:d.checked||today(), progress:num('progress'), lat:num('lat'), lng:num('lng'), desc:d.desc, images:imgs, videos:vids, demoPhotos: !!e.demoPhotos && imgs.every(u => /^img\//.test(u)), featured:!!f.featured.checked, published:!!f.published.checked, updatedAt:Date.now(), createdAt:e.createdAt||Date.now(), createdBy:e.createdBy||S.me?.id||'admin'};
-  try { await S.db.doc('listings/'+id).set(doc); toast('Saved. It is now live on the website.'); editing=null; renderPortal(); if (doc.published) shareDialog({id, ...doc}, !e.id); } catch(err){ $('.fmsg',f).innerHTML = `<p class="note">Not saved (${h(err.code||'error')}). Only editors can post listings.</p>`; }
+  try { await S.db.doc('listings/'+id).set(doc); toast('Saved. It is now live on the website.'); editing=null; renderPortal(); if (doc.published) { const L = {id, ...doc}; if (f.buffer.checked) postToBuffer(L, null).then(r => shareDialog(L, !e.id, r)); else shareDialog(L, !e.id); } } catch(err){ $('.fmsg',f).innerHTML = `<p class="note">Not saved (${h(err.code||'error')}). Only editors can post listings.</p>`; }
  });
 }
 
@@ -847,7 +847,7 @@ function caption(l){
  const what = (l.beds ? l.beds + '-bedroom ' : '') + String(l.type||'apartment').toLowerCase();
  return {url, text:`${l.mode==='rent'?'For rent':'New for sale'} on Unique Estate: ${l.title}, ${l.sector}, ${l.district}.\n${what}, ${l.size} m², ${String(l.furnished||'').toLowerCase()}. ${money(l.price,l.mode)}. ${l.badge}-verified, checked ${l.checked}.${kind}\nBook a video call or site visit: ${url}\n#Kigali #Rwanda #RealEstate #ApartmentsForSale #UniqueEstate`};
 }
-function shareDialog(l, isNew){
+function shareDialog(l, isNew, bufResult){
  if (!l) return;
  const c = caption(l), u = encodeURIComponent(c.url), t = encodeURIComponent(c.text);
  const d = dialog(`<h3>${isNew?'New apartment posted. Share it on social media':'Share this apartment'}</h3>
@@ -859,11 +859,80 @@ function shareDialog(l, isNew){
    <a class="btn sm green" id="sh-wa" href="https://wa.me/?text=${t}" rel="noopener"><i class="fa-brands fa-whatsapp"></i> WhatsApp</a>
    <button type="button" class="btn sm sec" id="sh-copy"><i class="fa-regular fa-copy"></i> Copy text for Instagram and YouTube</button>
   </div>
-  <p class="small muted">Each button opens that network with the post ready; you confirm it there. For Instagram and YouTube, copy the text and add the listing photos or video in their app. Automatic posting to all five at once needs a Buffer connection.</p>
+  <p class="small muted">Each button opens that network with the post ready; you confirm it there. For Instagram and YouTube, copy the text and add the listing photos or video in their app.</p>
+  <div class="panel" style="margin-top:12px"><h3 style="font-size:18px"><i class="fa-solid fa-layer-group"></i> Post automatically with Buffer</h3><div id="sh-buf"><p class="small muted">Checking your Buffer channels…</p></div></div>
   <button class="btn sec" data-close style="margin-top:6px">Close</button>`);
  const ta = $('#sh-t', d);
  ta.addEventListener('input', () => { const t2 = encodeURIComponent(ta.value); $('#sh-x',d).href = 'https://twitter.com/intent/tweet?text=' + t2; $('#sh-wa',d).href = 'https://wa.me/?text=' + t2; });
  $('#sh-copy', d).addEventListener('click', () => navigator.clipboard.writeText(ta.value).then(()=>toast('Post text copied'),()=>{ ta.select(); toast('Select all and copy'); }));
+ const box = $('#sh-buf', d);
+ const showResult = r => { box.innerHTML = bufReport(r) + `<button type="button" class="btn sm navy" id="sh-again" style="margin-top:8px">Post again with this text</button>`; $('#sh-again', d).addEventListener('click', go); };
+ const go = async () => { box.innerHTML = '<p class="small muted">Posting through Buffer…</p>'; showResult(await postToBuffer(l, ta.value)); };
+ if (bufResult) { showResult(bufResult); return; }
+ bufChannels().then(ch => {
+  if (ch.error) { box.innerHTML = `<p class="small">${h(ch.error)}</p>`; return; }
+  if (!ch.list.length) { box.innerHTML = '<p class="small">Buffer is connected, but no social accounts are linked to it yet. Link Facebook, Instagram, X, LinkedIn or YouTube at <a href="https://publish.buffer.com/channels/connect" rel="noopener">publish.buffer.com</a>, then come back.</p>'; return; }
+  box.innerHTML = `<p class="small">Sends this post to: ${ch.list.map(c=>`<b>${h(c.displayName||c.name)}</b> (${h(SVC[c.service]||c.service)})`).join(', ')}.</p><button type="button" class="btn sm navy" id="sh-buf-go"><i class="fa-solid fa-paper-plane"></i> Post now with Buffer</button>`;
+  $('#sh-buf-go', d).addEventListener('click', go);
+ });
+}
+
+/* ---- Buffer (automatic social posting through the viewer's Buffer connector) ---- */
+const SVC = {facebook:'Facebook', instagram:'Instagram', twitter:'X', linkedin:'LinkedIn', youtube:'YouTube', tiktok:'TikTok', threads:'Threads', bluesky:'Bluesky', mastodon:'Mastodon', pinterest:'Pinterest', googlebusiness:'Google Business', startPage:'Start Page', substack:'Substack'};
+const NEEDS_MEDIA = ['instagram','youtube','tiktok','pinterest'];
+let bufOrg = null;
+function bufErr(e){
+ const c = e?.code;
+ if (c === 'server_not_connected' || c === 'not_in_manifest') return 'Buffer isn\'t connected for you. Add it in claude.ai Settings → Connectors, then try again.';
+ if (c === 'needs_reauth') return 'Your Buffer connection has expired. Reconnect Buffer in claude.ai Settings → Connectors.';
+ if (c === 'approval_required') return 'Posting needs your approval. Click the button again and allow Buffer when claude.ai asks.';
+ if (c === 'blocked_by_policy') return 'Buffer posting is unavailable for your account.';
+ if (c === 'tool_error') return 'Buffer refused the post: ' + String(e.message||'').slice(0,200);
+ return 'Buffer could not be reached (' + (c||'error') + '). The post may not have gone out; check Buffer before trying again.';
+}
+async function bufChannels(){
+ if (!S.mcp) return {error:'Automatic posting works in the staff portal on claude.ai, with Buffer connected.'};
+ try {
+  if (!bufOrg){ const a = (await S.mcp.callTool('Buffer','get_account',{})).payload; bufOrg = a?.organizations?.[0]?.organizationId; }
+  if (!bufOrg) return {error:'No Buffer organization found.'};
+  const p = (await S.mcp.callTool('Buffer','list_channels',{organizationId:bufOrg})).payload;
+  const list = (Array.isArray(p) ? p : (p?.channels||[])).filter(c => !c.isDisconnected && c.isLocked !== true);
+  return {list};
+ } catch(e){ return {error:bufErr(e)}; }
+}
+function shortText(l, url){
+ const s = `${l.mode==='rent'?'For rent':'For sale'}: ${l.title}, ${l.sector}, ${l.district}. ${money(l.price,l.mode)}. ${l.badge}-verified.`;
+ const tail = ` ${url} #Kigali #RealEstate`;
+ return (s.length + tail.length > 275 ? s.slice(0, 272 - tail.length) + '…' : s) + tail;
+}
+async function postToBuffer(l, text){
+ const ch = await bufChannels(); if (ch.error) return {error:ch.error};
+ if (!ch.list.length) return {error:'No social accounts are linked to Buffer yet. Link them at publish.buffer.com, then use Share → Post now with Buffer.'};
+ const c = caption(l), body = text || c.text, url = c.url, out = [];
+ const mode = S.settings.bufferMode === 'queue' ? 'addToQueue' : 'shareNow';
+ const media = [];
+ for (const chn of ch.list){
+  const svc = chn.service, name = (chn.displayName||chn.name||'') + ' (' + (SVC[svc]||svc) + ')';
+  try {
+   if (NEEDS_MEDIA.includes(svc)){
+    await S.mcp.callTool('Buffer','create_idea',{organizationId:bufOrg, content:{title:l.title, text:body, services:[svc]}});
+    media.push(svc); out.push({name, ok:true, note:'saved as an idea in Buffer: add the photos or video there, then publish'});
+    continue;
+   }
+   const input = {channelId:chn.id, schedulingType:'automatic', mode, text: ['twitter','threads','bluesky','mastodon'].includes(svc) ? shortText(l, url) : body};
+   if (svc === 'facebook') input.metadata = {facebook:{type:'post', linkAttachment:{url, title:l.title}}};
+   if (svc === 'linkedin') input.metadata = {linkedin:{linkAttachment:{url, title:l.title}}};
+   if (svc === 'googlebusiness') input.metadata = {google:{type:'whats_new', detailsWhatsNew:{button:'learn_more', link:url}}};
+   await S.mcp.callTool('Buffer','create_post', input);
+   out.push({name, ok:true, note: mode==='shareNow' ? 'posted' : 'added to the Buffer queue'});
+  } catch(e){ out.push({name, ok:false, note:bufErr(e)}); }
+ }
+ try { await S.db.doc('listings/'+l.id).update({social:{at:Date.now(), by:S.me?.id||'admin', results:out}}); } catch(e){}
+ return {results:out};
+}
+function bufReport(r){
+ if (r.error) return `<p class="small">${h(r.error)}</p>`;
+ return `<ul class="small" style="padding-left:18px;margin:0">${r.results.map(x=>`<li>${x.ok?'<i class="fa-solid fa-check" style="color:var(--green)"></i>':'<i class="fa-solid fa-xmark" style="color:var(--terra)"></i>'} <b>${h(x.name)}</b>: ${h(x.note)}</li>`).join('')}</ul>`;
 }
 
 /* ---- email outbox ---- */
@@ -904,12 +973,13 @@ function pSettings(){
  <label>Rates dated<input name="ratesDate" type="date" value="${h(S.settings.ratesDate||today())}"></label>
  <label>Notification email<input name="notifyEmail" type="email" value="${h(S.settings.notifyEmail||NOTIFY_EMAIL)}"></label>
  <label>Website address used in social posts<input name="siteUrl" type="url" value="${h(S.settings.siteUrl||SITE_URL)}"></label>
+ <label>When Buffer posts a new apartment<select name="bufferMode"><option value="now" ${S.settings.bufferMode!=='queue'?'selected':''}>Right away</option><option value="queue" ${S.settings.bufferMode==='queue'?'selected':''}>At the next free time in the Buffer queue</option></select></label>
  <label>Most open requests per person<input name="maxOpen" type="number" min="1" max="50" value="${h(S.settings.maxOpen||MAX_OPEN)}"></label>
  <button class="btn" style="margin-top:12px">Save settings</button></form>`;
 }
 function bSettings(){
  $('#setf').addEventListener('submit', async e => { e.preventDefault(); const d = Object.fromEntries(new FormData(e.target));
-  try { await S.db.doc('settings/main').set({rates:{USD:+d.USD,EUR:+d.EUR,GBP:+d.GBP,CAD:+d.CAD}, ratesDate:d.ratesDate, notifyEmail:d.notifyEmail, siteUrl:d.siteUrl, maxOpen:+d.maxOpen}); toast('Settings saved'); } catch(err){ toast('Not saved: only editors can change settings'); } });
+  try { await S.db.doc('settings/main').set({rates:{USD:+d.USD,EUR:+d.EUR,GBP:+d.GBP,CAD:+d.CAD}, ratesDate:d.ratesDate, notifyEmail:d.notifyEmail, siteUrl:d.siteUrl, bufferMode:d.bufferMode, maxOpen:+d.maxOpen}); toast('Settings saved'); } catch(err){ toast('Not saved: only editors can change settings'); } });
 }
 
 /* ===================== routing & analytics ===================== */
@@ -949,8 +1019,8 @@ route();
 /* ===================== capabilities ===================== */
 (async () => {
  const use = n => window.claude?.use ? window.claude.use(n).catch(()=>null) : Promise.resolve(null);
- const [db, user, assets, sample] = await Promise.all([use('db'), use('user'), use('assets'), use('sample')]);
- S.db = db; S.user = user; S.assets = assets; S.sample = sample;
+ const [db, user, assets, sample, mcp] = await Promise.all([use('db'), use('user'), use('assets'), use('sample'), use('mcp')]);
+ S.mcp = mcp; S.db = db; S.user = user; S.assets = assets; S.sample = sample;
  if (user){ try { S.uid = await user.id(); S.isOwner = !!(await user.isOwner()); S.canEdit = !!(await user.canEdit()); } catch(e){} }
  if (!db){ render(); return; }
  const stamp = Date.now();
