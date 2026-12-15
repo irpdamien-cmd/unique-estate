@@ -347,12 +347,19 @@ function bindForm(sel, build, root){
   const d = Object.fromEntries(new FormData(f)); delete d.newsletter; d.newsletter = !!f.querySelector('[name=newsletter]')?.checked;
   if (!d.email && !d.phone) { msg.innerHTML = '<p class="note">Please give an email or a WhatsApp number so we can reach you.</p>'; return; }
   let data; try { data = build(d); } catch(err) { msg.innerHTML = `<p class="note">${h(err.message)}</p>`; return; }
+  if (!S.db){ msg.innerHTML = offlineSend(data); return; }
   btn.disabled = true; msg.innerHTML = '<p class="small muted">Sending…</p>';
   const res = await createRequest(data);
   btn.disabled = false;
   msg.innerHTML = res.ok ? confirmation(res) : `<p class="note">We could not save your request online (${h(res.why)}). Please reach us on WhatsApp <a href="https://wa.me/250791391088">+250 791 391 088</a> or by email at ecogeniusconsultants@gmail.com.</p>`;
   if (res.ok) f.querySelectorAll('input:not([type=checkbox]),textarea').forEach(i => { if (!['name','email','phone','country'].includes(i.name)) i.value=''; });
  });
+}
+function offlineSend(d){
+ const L = d.listingId ? S.listings.find(l=>l.id===d.listingId) : null;
+ const lines = [`Hello Unique Estate, ${d.title||'request'}`, L?`Apartment: ${L.title}`:'', d.slotText?`Preferred time: ${d.meetingLabel}, ${d.slotText}`:'', d.orderType?`Order: ${d.orderType}`:'', d.budget?`Budget: ${d.budget}`:'', d.message?`Message: ${d.message}`:'', `Name: ${d.name||''}`, d.email?`Email: ${d.email}`:'', d.phone?`Phone: ${d.phone}`:'', d.country?`Country: ${d.country}`:''].filter(Boolean).join('\n');
+ const t = encodeURIComponent(lines);
+ return `<div class="note ok" style="margin-top:12px"><b>Almost done: send your request to our team.</b><br>Choose how to send it; your details are already filled in.<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><a class="btn sm green" href="https://wa.me/250791391088?text=${t}" rel="noopener"><i class="fa-brands fa-whatsapp"></i> Send on WhatsApp</a><a class="btn sm navy" href="mailto:ecogeniusconsultants@gmail.com?subject=${encodeURIComponent('Unique Estate: '+(d.title||'request'))}&body=${t}"><i class="fa-solid fa-envelope"></i> Send by email</a></div><p class="small muted" style="margin:8px 0 0">WhatsApp +250 791 391 088 · ecogeniusconsultants@gmail.com</p></div>`;
 }
 function confirmation(r){
  return `<div class="note ok" style="margin-top:12px"><b>Thank you, your request is in.</b><br>Reference ${h(r.id)}. ${r.staff ? 'It has been passed to ' + h(assigneeName(r.staff)) + '.' : 'All agents are busy; you are first in the queue and the manager has been told.'}
@@ -419,7 +426,7 @@ async function upsertClient(info, reqSummary, staff){
 /* ---------- client chat ---------- */
 V.chat = () => `<div class="pagehead"><div class="wrap"><h1>Chat with an agent</h1><p>Messages, your bookings and your meeting links in one place</p></div></div>
  <section class="band"><div class="wrap two" style="align-items:start">
-  <div id="cchat">${S.db && S.uid ? '<p class="muted">Loading your conversation…</p>' : `<div class="panel"><p>Live chat needs you to be signed in to this site. You can reach an agent right now on WhatsApp.</p><a class="btn green" href="https://wa.me/250791391088"><i class="fa-brands fa-whatsapp"></i> WhatsApp +250 791 391 088</a></div>`}</div>
+  <div id="cchat">${S.db && S.uid ? '<p class="muted">Loading your conversation…</p>' : `<div class="panel"><p>Chat with an agent right now on WhatsApp.</p><a class="btn green" href="https://wa.me/250791391088"><i class="fa-brands fa-whatsapp"></i> WhatsApp +250 791 391 088</a> <a class="btn sec" href="mailto:ecogeniusconsultants@gmail.com">Email us</a></div>`}</div>
   <div class="panel"><h3>Your requests</h3><div id="myreq" class="small muted">None yet. <a href="#book">Book a meeting</a>.</div></div>
  </div></section>`;
 let clientUnsub = null;
@@ -602,7 +609,7 @@ function myRole(){
  return st ? st.role : null;
 }
 V.portal = () => {
- if (!S.db) return `<section class="band"><div class="wrap"><h1>Staff portal</h1><p>The portal needs the shared database. Please sign in to claude.ai and open this site from the link your administrator shared with you.</p></div></section>`;
+ if (!S.db) return `<section class="band"><div class="wrap"><h1>Staff portal</h1><p>The staff portal runs on the team's private site. Sign in to claude.ai, then open:</p><p><a class="btn navy" href="https://claude.ai/artifact/B6XDYpq9HP7Qp69NnfLF1D#portal" rel="noopener">Open the staff portal</a></p></div></section>`;
  const role = myRole();
  if (!role) return `<section class="band"><div class="wrap"><h1>Staff portal</h1><div class="panel"><p>This area is for Unique Estate staff. Your account is not linked to a staff profile yet.</p><p>Send this access ID to your administrator: <code id="myid">${h(S.uid||'(sign in first)')}</code> <button class="btn sm sec" id="copyid">Copy</button></p></div></div></section>`;
  const tabs = [['dashboard','Analytics'],['requests','Requests'],['chats','Client chats'],['listings','Listings'],['mail','Email notifications']];
@@ -1022,7 +1029,11 @@ route();
  const [db, user, assets, sample, mcp] = await Promise.all([use('db'), use('user'), use('assets'), use('sample'), use('mcp')]);
  S.mcp = mcp; S.db = db; S.user = user; S.assets = assets; S.sample = sample;
  if (user){ try { S.uid = await user.id(); S.isOwner = !!(await user.isOwner()); S.canEdit = !!(await user.canEdit()); } catch(e){} }
- if (!db){ render(); return; }
+ if (!db){
+  S.static = true;
+  try { const r = await fetch('listings.json', {cache:'no-cache'}); if (r.ok){ const L = await r.json(); if (Array.isArray(L) && L.length){ S.listings = L; S.listingsLive = true; } } } catch(e){}
+  softRender(); return;
+ }
  const stamp = Date.now();
  db.collection('listings').onSnapshot(s => {
   if (s.empty && s.metadata.fromCache) return;

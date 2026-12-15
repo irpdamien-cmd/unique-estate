@@ -3,7 +3,10 @@
 The verified apartment marketplace for Rwanda.
 **Unique Estate, powered by Ecogenius Consultants Ltd** · Kigali, Rwanda · +250 791 391 088 · ecogeniusconsultants@gmail.com
 
-Live version (private until shared): https://claude.ai/artifact/B6XDYpq9HP7Qp69NnfLF1D
+Public website: https://irpdamien-cmd.github.io/unique-estate/ (GitHub Pages, published by `.github/workflows/pages.yml`)
+Team site with staff portal (private, on Claude): https://claude.ai/artifact/B6XDYpq9HP7Qp69NnfLF1D
+
+The public site shows the apartments in `frontend/listings.json`; its forms send requests by WhatsApp or email. Bookings, live chat, the AI assistant's full answers, automatic allocation and the staff portal run on the team site.
 
 ## What is in this repository
 
@@ -13,7 +16,7 @@ Live version (private until shared): https://claude.ai/artifact/B6XDYpq9HP7Qp69N
 | `backend/` | The data layer: collections, access rules, request allocation, email notifications, analytics, and the seed data (listings, team positions, settings). See `backend/README.md` |
 | `ui/` | Brand and interface guide: logo files, colours, typography, components and screenshots. See `ui/README.md` |
 | `scripts/` | `fetch_orthophoto.py`, which builds the satellite orthophoto of Kigali from Copernicus Sentinel-2 |
-| `.github/workflows/` | `orthophoto.yml`, which runs the script every three months and commits fresh tiles |
+| `.github/workflows/` | `orthophoto.yml` (fresh satellite tiles every three months) and `pages.yml` (publishes `frontend/` as the public website on every change) |
 
 ## Pages
 
