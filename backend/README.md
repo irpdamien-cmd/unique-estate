@@ -9,6 +9,7 @@ The same design moves to a standalone server (for example Node.js with PostgreSQ
 | Collection | One document per | Readable by | Writable by | Main fields |
 |---|---|---|---|---|
 | `listings` | apartment | everyone | editors (admin) | title, mode (sale/rent), status, district, sector, type, beds, baths, size, furnished, payment, price (RWF), badge, checked, progress, lat, lng, images[], videos[] (url, kind, title), desc, featured, published, demoPhotos, social |
+| `partners` | partner company | everyone | editors (admin) | name, logo, order, createdAt |
 | `staff` | team member | everyone | contributors | title, name, role (admin/manager/agent), email, uid, takesRequests, active, open, lastAssigned |
 | `requests` | client request (ticket, no personal data) | contributors | contributors | kind (meeting/order/contact/shortlist/chat), title, meetingType, slot, slotText, meetLink, listingId, clientUid, status, assignee, assignedAt, firstResponseAt, outcome, notified |
 | `clients/{uid}` | client | that client and editors | that client and editors | name, email, phone, country, messages[] (chat), requests[] (full request details) |

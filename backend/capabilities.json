@@ -8,6 +8,11 @@
      "write": "admin"
     },
     {
+     "path": "partners",
+     "read": "view",
+     "write": "admin"
+    },
+    {
      "path": "settings",
      "read": "view",
      "write": "admin"

@@ -33,7 +33,8 @@ const SAMPLE = [
  {id:'lake-kivu-shore-2-bed',title:'Lake Kivu Shore Apartments, 2-bed',mode:'rent',status:'For rent',district:'Rubavu',sector:'Gisenyi',type:'Apartment',beds:2,baths:2,size:95,furnished:'Furnished',payment:'Monthly; holiday lets possible',price:900000,badge:'Bronze',checked:'2026-11-30',lat:-1.70,lng:29.26,images:['img/kivu-pool.jpg','img/evening-pool.jpg','img/resort.jpg'],desc:'Lakeside apartment with shared pool on the shore of Lake Kivu.'}
 ];
 const DEFAULT_STAFF = [
- {id:'head',title:'Head of Unique Estate',name:'',role:'manager',email:'',takesRequests:false,active:true,languages:'English, Kinyarwanda, French'},
+ {id:'head',title:'Head of Unique Estate',name:'UWERA Jovia',role:'manager',email:'',takesRequests:false,active:true,languages:'English, Kinyarwanda, French'},
+ {id:'webadmin',title:'Official Web Administrator',name:'Pierre Damien IRAGUHA',role:'admin',email:'',takesRequests:false,active:true,languages:'English, Kinyarwanda, French'},
  {id:'sales',title:'Sales and Developer Relations Officer',name:'',role:'agent',email:'',takesRequests:true,active:true,languages:'English, Kinyarwanda, French'},
  {id:'care',title:'Customer Care and Booking Agent',name:'',role:'agent',email:'',takesRequests:true,active:true,languages:'English, Kinyarwanda'},
  {id:'verify',title:'Listing and Verification Officer',name:'',role:'agent',email:'',takesRequests:true,active:true,languages:'English, Kinyarwanda'},
@@ -44,7 +45,7 @@ const DEFAULT_STAFF = [
 const S = {
  db:null, user:null, assets:null, sample:null, uid:null, isOwner:false, canEdit:false,
  listings:SAMPLE.slice(), listingsLive:false, staff:[], settings:{rates:{USD:1475,EUR:1700,GBP:1980,CAD:1060},notifyEmail:NOTIFY_EMAIL,maxOpen:MAX_OPEN},
- requests:[], clients:[], visits:[], me:null, cur:'RWF', ai:[], portalTab:'dashboard', subs:{}
+ requests:[], clients:[], visits:[], partners:[], me:null, cur:'RWF', ai:[], portalTab:'dashboard', subs:{}
 };
 try { S.cur = localStorage.getItem('ue-cur') || 'RWF'; } catch(e){}
 $('#cur').value = S.cur;
@@ -126,12 +127,19 @@ V.home = () => {
    <div class="step"><b><i class="fa-regular fa-calendar-check" style="color:var(--green)"></i> Book a meeting</b>Video call, site visit or virtual tour with an agent, in three clicks, with reminders.</div>
    <div class="step"><b><i class="fa-solid fa-robot" style="color:var(--green)"></i> AI property assistant</b>Where to buy or rent, typical prices, exchange rates and affordability, at any hour.</div>
   </div></div></section>
+ <section class="band" id="partners-band" style="padding-top:20px"><div class="wrap"><h2 style="text-align:center">Our partners</h2><p class="muted" style="text-align:center;margin-top:0">Developers, banks and firms we work with</p><div class="partners" id="partners-grid">${partnerTiles()}</div></div></section>
  <section class="band alt"><div class="wrap two">
   <img src="img/vision-city.jpg" alt="Aerial view of a residential development in Kigali" style="width:100%;border-radius:10px;aspect-ratio:16/10;object-fit:cover">
   <div><h2>Relocating to Rwanda?</h2><p>Tell us your budget, dates and office location. An agent sends a shortlist within 24 hours. For NGOs, embassies and companies: corporate leases and furnished short stays.</p><a class="btn navy" href="#for-rent" data-shortlist="1">Request a shortlist</a></div>
  </div></section>
  <section class="band cta"><div class="wrap" style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap"><div><h2>Have a question right now?</h2><p style="margin:0">Our AI assistant answers from verified listings, and hands you to a person when it is unsure.</p></div><a class="btn" href="#ai"><i class="fa-solid fa-robot"></i> Ask the AI</a></div></section>`;
 };
+function partnerTiles(){
+ const P = S.partners.slice().sort((a,b)=>(a.order??0)-(b.order??0)||(a.createdAt||0)-(b.createdAt||0));
+ if (!P.length) return '<p class="muted" style="text-align:center;grid-column:1/-1">Partner logos will appear here.</p>';
+ return P.map(p => `<figure class="ptile" title="${h(p.name)}">${p.logo ? `<img src="${h(safeUrl(p.logo))}" alt="${h(p.name)} logo" loading="lazy">` : `<span class="pname">${h(p.name)}</span>`}${p.logo?`<figcaption>${h(p.name)}</figcaption>`:''}</figure>`).join('');
+}
+function refreshPartners(){ const g = $('#partners-grid'); if (g) g.innerHTML = partnerTiles(); }
 function afterHome(){
  const f = $('#hsearch');
  f?.addEventListener('submit', e => { e.preventDefault(); const d = Object.fromEntries(new FormData(f)); S.filter = {district:d.district, beds:d.beds, max:d.budget}; location.hash = d.mode === 'rent' ? 'for-rent' : 'for-sale'; });
@@ -154,7 +162,7 @@ V.about = () => `<div class="pagehead"><div class="wrap"><h1>About Unique Estate
   <tr><td>Confirmed by Unique Estate</td><td>Our staff confirmed it on site or with the issuing authority</td></tr></tbody></table></div>
   <p class="small muted">Gold, Silver and Bronze badges show how many of these checks a development has passed, with the date of the last check.</p></div></section>
  <section class="band"><div class="wrap two"><div><h2>Powered by Ecogenius Consultants Ltd</h2><p>Our parent company is a Kigali consultancy in GIS mapping, drone photogrammetry, topographic surveys, and planning and design. Those skills give every listing drone footage, a GeoWeb proximity map and independent site checks.</p><a class="btn sec" href="https://ecogenius.rw">Visit ecogenius.rw</a></div>
- <div class="panel"><h3>Our team</h3><ul>${DEFAULT_STAFF.map(s=>`<li>${h(s.title)}</li>`).join('')}</ul><p class="small muted">Agent photos, partner developers and banks will be added here.</p></div></div></section>`;
+ <div class="panel"><h3>Our team</h3><ul>${DEFAULT_STAFF.map(s=>`<li>${s.name?`<b>${h(s.name)}</b>, `:''}${h(s.title)}</li>`).join('')}</ul><p class="small muted">Agent photos, partner developers and banks will be added here.</p></div></div></section>`;
 
 /* ---------- listing browse ---------- */
 function browse(mode){
@@ -613,7 +621,7 @@ V.portal = () => {
  const role = myRole();
  if (!role) return `<section class="band"><div class="wrap"><h1>Staff portal</h1><div class="panel"><p>This area is for Unique Estate staff. Your account is not linked to a staff profile yet.</p><p>Send this access ID to your administrator: <code id="myid">${h(S.uid||'(sign in first)')}</code> <button class="btn sm sec" id="copyid">Copy</button></p></div></div></section>`;
  const tabs = [['dashboard','Analytics'],['requests','Requests'],['chats','Client chats'],['listings','Listings'],['mail','Email notifications']];
- if (role === 'admin' || role === 'manager') tabs.push(['team','Team'],['settings','Settings']);
+ if (role === 'admin' || role === 'manager') tabs.push(['partners','Partners'],['team','Team'],['settings','Settings']);
  return `<div class="pagehead"><div class="wrap"><h1>Staff portal</h1><p>Signed in as ${h(S.me ? assigneeName(S.me) : 'Administrator (owner)')} · role: ${h(role)}</p></div></div>
  <section class="band" style="padding-top:20px"><div class="wrap"><div class="tabs" id="ptabs">${tabs.map(t=>`<button data-p="${t[0]}" class="${S.portalTab===t[0]?'on':''}">${t[1]}<span data-badge="${t[0]}"></span></button>`).join('')}</div><div id="pbody"></div></div></section>`;
 };
@@ -670,8 +678,8 @@ function renderPortal(soft){
  const b = $('#pbody'); if (!b) return;
  if (soft && b.contains(document.activeElement) && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { badges(); return; }
  const t = S.portalTab;
- b.innerHTML = ({dashboard:pDash, requests:pReq, chats:pChats, listings:pListings, mail:pMail, team:pTeam, settings:pSettings}[t] || pDash)();
- ({requests:bReq, chats:bChats, listings:bListings, mail:bMail, team:bTeam, settings:bSettings}[t] || (()=>{}))();
+ b.innerHTML = ({dashboard:pDash, requests:pReq, chats:pChats, listings:pListings, mail:pMail, partners:pPartners, team:pTeam, settings:pSettings}[t] || pDash)();
+ ({requests:bReq, chats:bChats, listings:bListings, mail:bMail, partners:bPartners, team:bTeam, settings:bSettings}[t] || (()=>{}))();
  badges();
 }
 
@@ -942,6 +950,40 @@ function bufReport(r){
  return `<ul class="small" style="padding-left:18px;margin:0">${r.results.map(x=>`<li>${x.ok?'<i class="fa-solid fa-check" style="color:var(--green)"></i>':'<i class="fa-solid fa-xmark" style="color:var(--terra)"></i>'} <b>${h(x.name)}</b>: ${h(x.note)}</li>`).join('')}</ul>`;
 }
 
+/* ---- partners ---- */
+function pPartners(){
+ const P = S.partners.slice().sort((a,b)=>(a.order??0)-(b.order??0)||(a.createdAt||0)-(b.createdAt||0));
+ return `<p class="muted">Partner logos show on the home page under "Our partners", in this order. Changes go live at once.</p>
+ <form id="pform" class="panel" style="max-width:620px"><h3>Add a new partner</h3>
+  <label for="pf-n">Partner name</label><input id="pf-n" name="name" required maxlength="80" placeholder="e.g. Bank of Kigali">
+  <label for="pf-l">Logo (PNG, JPG, SVG or WebP; a transparent PNG looks best)</label><input id="pf-l" type="file" accept="image/png,image/jpeg,image/svg+xml,image/webp" required>
+  <div id="pf-prev" style="margin-top:8px"></div>
+  <button class="btn" style="margin-top:12px"><i class="fa-solid fa-plus"></i> Add partner</button><div class="fmsg"></div></form>
+ <div class="scroll" style="margin-top:16px"><table class="stack"><thead><tr><th>Logo</th><th>Name</th><th>Order</th><th></th></tr></thead><tbody>
+ ${P.map((p,i)=>`<tr data-pid="${h(p.id)}"><td>${p.logo?`<img src="${h(safeUrl(p.logo))}" alt="" style="height:48px;max-width:140px;object-fit:contain">`:'<span class="muted small">No logo</span>'}</td><td><input data-pn value="${h(p.name)}" aria-label="Partner name"></td><td style="white-space:nowrap"><button class="btn sm sec" data-up ${i?'':'disabled'} aria-label="Move up">↑</button> <button class="btn sm sec" data-down ${i<P.length-1?'':'disabled'} aria-label="Move down">↓</button></td><td style="white-space:nowrap"><label class="btn sm sec" style="cursor:pointer">Change logo<input type="file" data-pl accept="image/png,image/jpeg,image/svg+xml,image/webp" hidden></label> <button class="btn sm sec" data-prm>Remove</button></td></tr>`).join('') || '<tr><td colspan="4">No partners yet.</td></tr>'}
+ </tbody></table></div>`;
+}
+function bPartners(){
+ const f = $('#pform'); let file = null;
+ $('#pf-l').addEventListener('change', e => { file = e.target.files[0] || null; $('#pf-prev').innerHTML = ''; if (file){ const im = document.createElement('img'); im.src = URL.createObjectURL(file); im.style.cssText='height:60px;max-width:200px;object-fit:contain'; $('#pf-prev').appendChild(im); } });
+ const up = async fl => { if (!S.assets) throw new Error('Only editors can upload logos.'); if (fl.size > 2*1024*1024 && fl.type==='image/svg+xml') throw new Error('SVG logos must be under 2 MB.'); if (fl.size > 8*1024*1024) throw new Error('Logo is too large; keep it under 8 MB.'); const a = await S.assets.upload(fl); return a.url || '/_blob/'+a.id; };
+ f.addEventListener('submit', async e => {
+  e.preventDefault(); const msg = $('.fmsg', f); const name = f.name.value.trim(); if (!name || !file) return;
+  msg.textContent = 'Uploading logo…';
+  try { const logo = await up(file); const id = slugify(name) + '-' + Date.now().toString(36).slice(-4); const order = S.partners.reduce((m,p)=>Math.max(m,p.order??0),0) + 1;
+   await S.db.doc('partners/'+id).set({name, logo, order, createdAt:Date.now(), createdBy:S.me?.id||'admin'}); toast('Partner added to the home page'); }
+  catch(err){ msg.textContent = 'Not saved: ' + (err.message||err.code||'error'); }
+ });
+ const sorted = () => S.partners.slice().sort((a,b)=>(a.order??0)-(b.order??0)||(a.createdAt||0)-(b.createdAt||0));
+ $$('tr[data-pid]').forEach(tr => { const id = tr.dataset.pid;
+  $('[data-pn]',tr).addEventListener('change', e => { const v = e.target.value.trim(); if (v) S.db.doc('partners/'+id).update({name:v}).then(()=>toast('Saved'),()=>toast('Not saved')); });
+  $('[data-pl]',tr).addEventListener('change', async e => { const fl = e.target.files[0]; if (!fl) return; try { const logo = await up(fl); await S.db.doc('partners/'+id).update({logo}); toast('Logo changed'); } catch(err){ toast('Not saved: ' + (err.message||err.code)); } });
+  const move = async d => { const L = sorted(); const i = L.findIndex(p=>p.id===id), j = i + d; if (j<0||j>=L.length) return; try { await S.db.doc('partners/'+L[i].id).update({order:j}); await S.db.doc('partners/'+L[j].id).update({order:i}); for (const [k,p] of L.entries()) if (k!==i && k!==j && (p.order??-1)!==k) await S.db.doc('partners/'+p.id).update({order:k}); } catch(err){ toast('Not saved'); } };
+  $('[data-up]',tr).addEventListener('click', () => move(-1)); $('[data-down]',tr).addEventListener('click', () => move(1));
+  const rm = $('[data-prm]',tr); rm.addEventListener('click', async () => { if (!rm.dataset.sure){ rm.dataset.sure=1; rm.textContent='Click again to remove'; return; } try { await S.db.doc('partners/'+id).delete(); toast('Partner removed'); } catch(err){ toast('Not removed'); } });
+ });
+}
+
 /* ---- email outbox ---- */
 const outbox = () => S.requests.filter(r => r.notified === false && (isMgr() || r.assignee === S.me?.id)).map(composeEmail).sort((a,b)=>b.at-a.at);
 function pMail(){
@@ -1032,6 +1074,7 @@ route();
  if (!db){
   S.static = true;
   try { const r = await fetch('listings.json', {cache:'no-cache'}); if (r.ok){ const L = await r.json(); if (Array.isArray(L) && L.length){ S.listings = L; S.listingsLive = true; } } } catch(e){}
+  try { const r = await fetch('partners.json', {cache:'no-cache'}); if (r.ok){ const P = await r.json(); if (Array.isArray(P)) S.partners = P; } } catch(e){}
   softRender(); return;
  }
  const stamp = Date.now();
@@ -1041,6 +1084,7 @@ route();
   if (L.length){ S.listings = L.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)); S.listingsLive = true; } else { S.listings = SAMPLE.slice(); S.listingsLive = false; }
   softRender();
  }, () => {});
+ db.collection('partners').onSnapshot(s => { S.partners = s.docs.map(d=>({id:d.id,...d.data()})); refreshPartners(); if (location.hash==='#portal' && S.portalTab==='partners') renderPortal(true); }, () => {});
  db.collection('staff').onSnapshot(s => { S.staff = s.docs.map(d=>({id:d.id,...d.data()})); if (location.hash==='#portal') { if ($('#ptabs')) renderPortal(true); else render(); } }, () => {});
  db.doc('settings/main').onSnapshot(s => { if (s.exists) { const d = s.data(); S.settings = {...S.settings, ...d, rates:{...S.settings.rates, ...(d.rates||{})}}; } }, () => {});
  // analytics: one document per visitor per day
